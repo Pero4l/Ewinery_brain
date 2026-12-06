@@ -52,8 +52,15 @@ const notificationPreferences = Joi.object({
 /** Re-acceptance of a (newer) Terms version by a signed-in user. */
 const acceptTerms = Joi.object(consent());
 
+/** Self-service account deletion (password re-confirmation required). */
+const deleteAccount = Joi.object({
+  password: Joi.string().required(),
+  reason: Joi.string().trim().max(500).optional().allow(null, '')
+});
+
 module.exports = {
   updateProfile,
+  deleteAccount,
   acceptTerms,
   notificationPreferences,
   changePassword,

@@ -31,6 +31,10 @@ router.get('/users', validate(adminValidators.adminUserQuery, 'query'), adminCon
 router.get('/users/:id', validate(adminValidators.adminIdParams, 'params'), adminController.getUser);
 router.patch('/users/:id', validate(adminValidators.adminIdParams, 'params'), adminController.updateUser);
 
+// Deleted accounts (retained until purge)
+router.get('/deleted-users', validate(adminValidators.adminDeletedUserQuery, 'query'), adminController.listDeletedUsers);
+router.get('/deleted-users/:id', validate(adminValidators.adminIdParams, 'params'), adminController.getDeletedUser);
+
 // Products (multipart for image + gallery uploads)
 router.get('/products', validate(productValidators.adminProductQuery, 'query'), productController.adminListProducts);
 router.get('/products/:id', validate(productValidators.productIdParams, 'params'), productController.adminGetProduct);

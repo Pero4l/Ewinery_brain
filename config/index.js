@@ -144,6 +144,13 @@ const config = {
     maxAttempts: Math.max(1, toInt(process.env.BROADCAST_MAX_ATTEMPTS, 4))
   },
 
+  accountDeletion: {
+    // How long a deleted account (and all its activity) is kept before it is
+    // permanently purged, and how often the purge worker checks.
+    retentionMonths: Math.max(0, toInt(process.env.ACCOUNT_DELETION_RETENTION_MONTHS, 3)),
+    purgeIntervalMinutes: Math.max(1, toInt(process.env.ACCOUNT_PURGE_INTERVAL_MINUTES, 60))
+  },
+
   pagination: {
     defaultLimit: toInt(process.env.PAGINATION_DEFAULT_LIMIT, 20),
     maxLimit: toInt(process.env.PAGINATION_MAX_LIMIT, 100),

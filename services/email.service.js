@@ -183,6 +183,16 @@ const render = (type, params = {}) => {
           ${button(`${config.app.clientUrl}/settings`, 'Review account security')}
         `)
       };
+    case 'account_deleted':
+      return {
+        subject: 'Your eWinery account has been deleted',
+        html: layout('Account deleted', `
+          ${heading('Your account has been deleted')}
+          ${paragraph(`Hi ${name}, your eWinery account has been deleted as you requested. You can no longer sign in and the account cannot be restored.`)}
+          ${params.purgeAfter ? paragraph(`Your data will be permanently removed from our systems on ${new Date(params.purgeAfter).toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos', dateStyle: 'long' })}.`) : ''}
+          ${paragraph('If you did not request this, please contact support immediately.')}
+        `)
+      };
     case 'email_verified':
       return {
         subject: 'Email verified',

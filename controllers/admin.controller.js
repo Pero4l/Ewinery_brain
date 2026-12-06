@@ -9,6 +9,7 @@ const productService = require('../services/product.service');
 const reviewService = require('../services/review.service');
 const supportService = require('../services/support.service');
 const broadcastService = require('../services/broadcast.service');
+const accountDeletionService = require('../services/accountDeletion.service');
 const { ok, created, accepted } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const pagination = require('../utils/pagination');
@@ -47,6 +48,21 @@ const getUser = asyncHandler(async (req, res) => {
 const updateUser = asyncHandler(async (req, res) => {
   const user = await adminService.updateUserAdmin({ userId: req.params.id, payload: req.body });
   return ok(res, 'User updated.', { user });
+});
+
+const listDeletedUsers = asyncHandler(async (req, res) => {
+  const paging = pagination.resolve(req.query);
+  const result = await accountDeletionService.listDeletedUsers({
+    page: paging.page,
+    limit: paging.limit,
+    search: req.query.search
+  });
+  return ok(res, 'Deleted users retrieved.', pagination.format(result, paging, 'users'));
+});
+
+const getDeletedUser = asyncHandler(async (req, res) => {
+  const data = await accountDeletionService.getDeletedUser(req.params.id);
+  return ok(res, 'Deleted user retrieved.', data);
 });
 
 // --- Products ------------------------------------------------------------
@@ -230,6 +246,8 @@ module.exports = {
   listUsers,
   getUser,
   updateUser,
+  listDeletedUsers,
+  getDeletedUser,
   listLowStockProducts,
   listOrders,
   getOrder,

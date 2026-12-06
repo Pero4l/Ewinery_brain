@@ -16,6 +16,7 @@ const AppError = require('../utils/AppError');
 const { randomToken, numericOtp, safeEqual } = require('../utils/tokens');
 const { buildConsentRecord } = require('../utils/consent');
 const { sequelize, User, AuthToken } = require('../models');
+const { isPendingDeletion } = require('./accountDeletion.service');
 const { notify, fanOutToAdmins, NOTIFICATION_TYPE, NOTIFICATION_CHANNEL, RESOURCE_TYPE } = require('./notification.service');
 
 const { PASSWORD_RESET, EMAIL_VERIFICATION, REFRESH } = AuthToken.TOKEN_TYPE;
@@ -129,6 +130,10 @@ const sendVerificationCode = (user, code) => notify(user.id, {
 const register = async ({ fullName, email, phone, password, termsVersion, ipAddress, userAgent, role } = {}) => {
   const existing = await User.findOne({ where: { email } });
   if (existing) throw AppError.conflict('An account with this email already exists.');
+  // Deleted accounts cannot come back: their email/phone stay blocked until purged.
+  if (await isPendingDeletion({ email, phone })) {
+    throw AppError.forbidden('This account was deleted and cannot be registered again.', { code: 'ACCOUNT_DELETED' });
+  }
 
   const finalRole = role && ROLES[role] === role ? role : ROLES.USER;
   const hadAdmins = (await User.count({ where: { role: ROLES.ADMIN } })) > 0;

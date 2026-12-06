@@ -4,6 +4,7 @@
 const userService = require('../services/user.service');
 const authService = require('../services/auth.service');
 const notificationService = require('../services/notification.service');
+const accountDeletionService = require('../services/accountDeletion.service');
 const { ok, created } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -46,6 +47,18 @@ const updateNotificationPreferences = asyncHandler(async (req, res) => {
   return ok(res, 'Notification preferences updated.', { preferences });
 });
 
+/** Deletes the caller's account: restricted now, data purged after the retention window. */
+const deleteAccount = asyncHandler(async (req, res) => {
+  const result = await accountDeletionService.requestDeletion({
+    userId: req.user.id,
+    password: req.body.password,
+    reason: req.body.reason,
+    ipAddress: req.ip,
+    userAgent: req.get('user-agent')
+  });
+  return ok(res, 'Your account has been deleted.', result);
+});
+
 // --------------------------------------------------------------------------
 // Addresses
 // --------------------------------------------------------------------------
@@ -86,6 +99,7 @@ module.exports = {
   getNotificationPreferences,
   updateNotificationPreferences,
   changePassword,
+  deleteAccount,
   listAddresses,
   createAddress,
   updateAddress,

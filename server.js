@@ -4,6 +4,7 @@ const app = require('./app');
 const db = require('./models');
 const keepAlive = require('./utils/keepAlive');
 const broadcastService = require('./services/broadcast.service');
+const accountDeletionService = require('./services/accountDeletion.service');
 
 const PORT = process.env.PORT || 9200;
 
@@ -24,6 +25,8 @@ db.testConnection()
       console.log('✅ Database connected successfully to PostgreSQL (Aiven Cloud).');
       // Resume any email broadcast that was interrupted by a restart.
       broadcastService.startWorker();
+      // Permanently remove deleted accounts whose retention window has expired.
+      accountDeletionService.startWorker();
     } else {
       console.error('❌ Database connection failed:', dbStatus.error);
     }
@@ -37,6 +40,7 @@ const shutdown = async (signal) => {
   console.log(`\n⚠️ Received ${signal}. Shutting down server gracefully...`);
   keepAlive.stop();
   broadcastService.stopWorker();
+  accountDeletionService.stopWorker();
   server.close(async () => {
     console.log('🔌 HTTP Server closed.');
     try {

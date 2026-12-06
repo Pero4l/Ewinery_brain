@@ -31,6 +31,12 @@ const adminUserQuery = Joi.object({
   isActive: Joi.boolean()
 });
 
+const adminDeletedUserQuery = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100),
+  search: Joi.string().trim().max(120).allow(null, '')
+});
+
 const adminOrderQuery = Joi.object({
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100),
@@ -107,6 +113,7 @@ const emailBroadcast = Joi.object({
 });
 
 module.exports = {
+  adminDeletedUserQuery,
   adminRegister,
   emailBroadcast,
   emailBroadcastQuery,

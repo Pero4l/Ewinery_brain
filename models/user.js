@@ -83,7 +83,12 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: false,
       defaultValue: DataTypes.NOW
-    }
+    },
+    /** Self-service deletion: set when the user deletes their account (row is soft-deleted). */
+    deletionRequestedAt: { type: DataTypes.DATE, allowNull: true },
+    deletionReason: { type: DataTypes.STRING(500), allowNull: true },
+    /** After this moment the purge worker permanently removes the user and all their data. */
+    purgeAfter: { type: DataTypes.DATE, allowNull: true }
   }, {
     tableName: 'users',
     paranoid: true,
