@@ -9,7 +9,7 @@
  *     users row is soft-deleted, so it can no longer log in, refresh, reset its
  *     password or be reactivated. Its email/phone cannot be used to register a
  *     new account while the deleted record is retained.
- *  2. For the retention window (default 3 months) the account and all its
+ *  2. For the retention window (default 90 days) the account and all its
  *     activity (orders, payments, reviews, support tickets, addresses, ...) stay
  *     in the database. Only admins can see it, via /admin/deleted-users.
  *  3. Once `purgeAfter` has passed, the purge worker permanently removes the
@@ -37,9 +37,9 @@ const IN_FLIGHT_ORDER_STATUSES = [
   ORDER_STATUS.OUT_FOR_DELIVERY
 ];
 
-const addMonths = (date, months) => {
+const addDays = (date, days) => {
   const d = new Date(date);
-  d.setMonth(d.getMonth() + months);
+  d.setDate(d.getDate() + days);
   return d;
 };
 
@@ -65,7 +65,7 @@ const toDeletedJSON = user => ({
 
 const requestDeletion = async ({ userId, password, reason, ipAddress, userAgent }) => {
   const now = new Date();
-  const purgeAfter = addMonths(now, config.accountDeletion.retentionMonths);
+  const purgeAfter = addDays(now, config.accountDeletion.retentionDays);
 
   const user = await sequelize.transaction(async transaction => {
     const account = await User.scope('withPassword').findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });

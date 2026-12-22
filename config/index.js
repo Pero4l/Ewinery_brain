@@ -147,7 +147,7 @@ const config = {
   accountDeletion: {
     // How long a deleted account (and all its activity) is kept before it is
     // permanently purged, and how often the purge worker checks.
-    retentionMonths: Math.max(0, toInt(process.env.ACCOUNT_DELETION_RETENTION_MONTHS, 3)),
+    retentionDays: Math.max(0, toInt(process.env.ACCOUNT_DELETION_RETENTION_DAYS, 90)),
     purgeIntervalMinutes: Math.max(1, toInt(process.env.ACCOUNT_PURGE_INTERVAL_MINUTES, 60))
   },
 
